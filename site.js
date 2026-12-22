@@ -52,7 +52,7 @@ document.addEventListener('click',e=>{const q=s=>e.target.closest(s);let b;
  else if(b=q('[data-f]'))filter(b.dataset.f);
  else if(b=q('[data-slide]'))$('wallBox').scrollBy({left:b.dataset.slide*innerWidth*.6,behavior:'smooth'});
  else if(q('[data-print]'))print();
- else if(q('[data-dash]'))open(D.site.url,'_blank','noopener');
+ else if(q('[data-dash]'))open('https://claude.ai/artifact/C3Q3TQgJNEKhZzUxDu5VUg','_blank','noopener');
  else if(e.target===dlg)dlg.close()});
 $('dX').onclick=()=>dlg.close();$('dN').onclick=()=>show(list,at+1);$('dB').onclick=()=>show(list,at-1);dlg.addEventListener('close',()=>$('dM').innerHTML='');
 document.addEventListener('keydown',e=>{const d={ArrowLeft:1,ArrowRight:-1}[e.key];if(!d)return;
