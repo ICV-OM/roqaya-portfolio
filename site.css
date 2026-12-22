@@ -128,6 +128,10 @@ footer h2{color:#fff;font-size:46px}
 footer .wrap{display:flex;justify-content:space-between;gap:36px;flex-wrap:wrap;align-items:end}
 
 dialog{border:0;padding:0;width:min(1000px,94vw);max-height:92vh;background:#fff;color:var(--text);margin:auto;border-radius:24px}
+#login{width:min(430px,94vw)}#login form{padding:30px 30px 26px}#login h3{font-size:24px;margin-bottom:20px}
+#login label{display:block;font-weight:500;margin-bottom:16px}#login label input:not([type=checkbox]){display:block;width:100%;margin-top:6px;font:400 17px/1.7 var(--body);color:var(--ink);background:#fff;border:1.5px solid #bfafd3;border-radius:12px;padding:10px 14px;text-align:left}
+#login input:focus{outline:3px solid var(--lav);border-color:var(--plum)}#login .see{display:flex;gap:9px;align-items:center;font-weight:400;font-size:15px;min-height:28px}#login .see input{width:19px;height:19px;accent-color:var(--plum)}
+#login .bad{color:#a3231b;font-weight:500;min-height:1.7em;margin-bottom:8px}#login .go2{display:flex;gap:10px}#login .go2 .btn{flex:1;text-align:center;justify-content:center;min-height:48px}#login .btn:disabled{opacity:.6}#login .no{padding:10px 22px;border-radius:99px;background:var(--lilac);color:var(--ink);font-weight:500}
 dialog::backdrop{background:#160724d9}
 dialog header{position:sticky;top:0;z-index:2;background:#fff;display:flex;gap:10px;align-items:center;padding:14px 26px;border-bottom:1px solid #e2d8ef}
 dialog header h3{flex:1;font-size:20px}

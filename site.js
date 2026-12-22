@@ -3,7 +3,7 @@ const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=
 let D=JSON.parse($('data').textContent);
 
 /* الوسائط: اسم ملف في مجلد media، أو كائن مرفوع {a:رقم الملف, v:1 للفيديو, p:رقم صورة الغلاف} */
-const blob=i=>/^[\w-]+$/.test(i||'')?'/_blob/'+i:'';
+const blob=i=>/^[\w-]+$/.test(i||'')?(typeof Cloud==='undefined'?'/_blob/':Cloud.files)+i:'';
 function med(x){if(typeof x==='string'){const v=x.endsWith('.mp4');return{v,src:'media/'+esc(x),pic:'media/'+esc(v?x.replace('.mp4','.jpg'):x)}}return{v:!!x?.v,src:x?.d||blob(x?.a),pic:x?.v?blob(x.p):x?.d||blob(x?.a)}}
 const pic=m=>m&&m.length?med(m[0]).pic:'';
 const has=k=>D.items.filter(e=>e.k.includes(k)),of=a=>D.items.filter(e=>e.ax.includes(a)),axis=i=>D.axes.find(a=>a.id===i);
@@ -34,7 +34,7 @@ function render(){
 <header class="cover" id="top"><div class="wrap top"><div class="say"><h1>${esc(S.h1)}</h1><strong>${esc(S.name)}</strong><p class="role">${br(S.role)}</p><p>${br(S.intro)}</p>${on.some(s=>s.id==='axes')?`<a class="btn" href="#axes">${esc(S.btn)}</a>`:''}</div>${pic(S.photo)?`<img src="${pic(S.photo)}" alt="${esc(S.name)}">`:''}</div>
 <div class="toc"><div class="wrap"><ol aria-label="الفهرس">${on.map(s=>`<li><a href="#${esc(s.id)}">${esc(s.menu)}<small>${count[s.id]||''}</small></a></li>`).join('')}</ol></div></div></header>
 <main>${body}</main>
-<footer id="end"><div class="wrap"><div><h2>${esc(S.footT)}</h2><p>${br(S.foot)}</p></div><p>${/^https:\/\//.test(S.link)?`<a href="${esc(S.link)}" target="_blank" rel="noopener">${esc(S.linkT)}</a><br>`:''}<button class="adm" data-dash>إدارة الملف</button></p></div></footer>`;
+<footer id="end"><div class="wrap"><div><h2>${esc(S.footT)}</h2><p>${br(S.foot)}</p></div><p>${/^https:\/\//.test(S.link)?`<a href="${esc(S.link)}" target="_blank" rel="noopener">${esc(S.linkT)}</a><br>`:''}${typeof Cloud==='undefined'?`<a class="adm" href="${esc(S.url)}#manage" target="_blank" rel="noopener">إدارة الملف</a>`:'<button class="adm" data-dash>إدارة الملف</button>'}</p></div></footer>`;
  io?.disconnect();io=new IntersectionObserver(x=>x.forEach(e=>{if(e.isIntersecting)document.querySelectorAll('#menu a').forEach(a=>a.classList.toggle('on',a.hash==='#'+e.target.id))}),{rootMargin:'-45% 0px -50%'});on.forEach(s=>$(s.id)&&io.observe($(s.id)));
 }
 const pick=k=>morph(()=>D.axes.forEach(a=>{$('p-'+a.id).ariaSelected=a.id===k;$('m-'+a.id).hidden=a.id!==k}));
@@ -52,13 +52,21 @@ document.addEventListener('click',e=>{const q=s=>e.target.closest(s);let b;
  else if(b=q('[data-f]'))filter(b.dataset.f);
  else if(b=q('[data-slide]'))$('wallBox').scrollBy({left:b.dataset.slide*innerWidth*.6,behavior:'smooth'});
  else if(q('[data-print]'))print();
- else if(q('[data-dash]'))open('https://claude.ai/artifact/C3Q3TQgJNEKhZzUxDu5VUg','_blank','noopener');
+ else if(q('[data-dash]'))openDash();
  else if(e.target===dlg)dlg.close()});
 $('dX').onclick=()=>dlg.close();$('dN').onclick=()=>show(list,at+1);$('dB').onclick=()=>show(list,at-1);dlg.addEventListener('close',()=>$('dM').innerHTML='');
 document.addEventListener('keydown',e=>{const d={ArrowLeft:1,ArrowRight:-1}[e.key];if(!d)return;
  if(dlg.open){if(e.target.tagName!=='VIDEO')show(list,at+d)}
  else if(e.target.dataset?.ax){const n=D.axes.length,k=D.axes[(D.axes.findIndex(a=>a.id===e.target.dataset.ax)+d+n)%n].id;$('p-'+k).focus();pick(k)}});
 addEventListener('beforeprint',()=>{$('cards')?.classList.remove('all');document.querySelectorAll('img').forEach(i=>i.loading='eager')});addEventListener('afterprint',()=>filter(''));
+
+/* لوحة التحكم: خلف شاشة الدخول، وتُحمَّل عند الحاجة فقط. تعمل حيث يوجد cloud.js */
+const add=(t,p)=>new Promise((ok,no)=>document.head.append(Object.assign(document.createElement(t),p,{onload:ok,onerror:no})));
+let loaded;async function openDash(){
+ if(!Cloud.on()&&!await Cloud.login())return;dashButton();
+ loaded??=Promise.all([add('link',{rel:'stylesheet',href:'admin.css'}),add('script',{src:'shell.js'})]).then(()=>add('script',{src:'admin.js'}));
+ try{const r=await Cloud.rights();await loaded;Dash.open(r)}catch(e){if(e?.code==='upstream_auth')return openDash();loaded=null;show([{t:'تعذّر فتح لوحة التحكم',p:'تحققي من الاتصال بالإنترنت، ثم أعيدي تحميل الصفحة وحاولي مرة أخرى.',m:[]}],0)}}
+function dashButton(){const b=document.querySelector('.open-dash');if(!Cloud.on())return b?.remove();if(b)return;const n=Object.assign(document.createElement('button'),{className:'open-dash',textContent:'لوحة التحكم'});n.dataset.dash='';document.body.append(n)}
 
 /* رمز QR: ترميز بايت، مستوى M، الإصدارات 1-10 */
 function qr(text){
@@ -79,4 +87,5 @@ function qr(text){
  if(v>=6){let q=v+1;for(let i=0;i<12;i++)q=(q<<1)^((q>>11)*7973);const V=((v+1)<<12)|q;for(let i=0;i<18;i++){const c=(V>>i)&1,a=N-11+i%3,e=Math.floor(i/3);set(e,a,c);set(a,e,c)}}
  let k=0,up=true;for(let x=N-1;x>0;x-=2){if(x===6)x--;for(let i=0;i<N;i++){const y=up?N-1-i:i;for(const c of[x,x-1])if(M[y][c]===null){const bit=k<out.length*8?(out[k>>3]>>(7-k%8))&1:0;k++;M[y][c]=bit^((y+c)%2===0?1:0)}}up=!up}
  let s='';M.forEach((row,y)=>row.forEach((c,x)=>{if(c)s+=`M${x+4} ${y+4}h1v1h-1z`}));return`<svg viewBox="0 0 ${N+8} ${N+8}" role="img" aria-label="رمز QR" shape-rendering="crispEdges"><path fill="#fff" d="M0 0h${N+8}v${N+8}H0z"/><path fill="#241038" d="${s}"/></svg>`}
-render();
+if(typeof Cloud==='undefined')render();
+else Cloud.start().then(()=>{dashButton();let back;try{back=sessionStorage.getItem('dash')}catch{}const ask=location.hash==='#manage';if(ask)history.replaceState(null,'',location.pathname+location.search);if((back&&Cloud.on())||ask)openDash()});
